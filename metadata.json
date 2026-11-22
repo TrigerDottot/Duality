@@ -1,0 +1,6 @@
+{
+  "name": "Duality",
+  "description": "Minimalist Hero & Villain quotes app with customizable share cards, community feed, offline vault, home widgets, smart calendar & health reminders, and AI voice rewriting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

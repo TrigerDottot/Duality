@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Duality</string>
+    <string name="widget_daily_title">Duality Daily</string>
+    <string name="widget_daily_description">Daily Hero or Villain quote with instant cycle and save actions.</string>
+    <string name="widget_campaign_title">Duality Campaigns</string>
+    <string name="widget_campaign_description">Multi-slot active quote campaign and category reminder widget.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_in_subtitle">Sync your Hero &amp; Villain vault, active habit campaigns, and community cards across devices.</string>
+    <string name="notification_channel_name">Quote Campaigns &amp; Smart Triggers</string>
+    <string name="notification_channel_desc">Sustained quote reminders synced with your calendar blocks and wellness metrics.</string>
+</resources>

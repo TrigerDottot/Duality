@@ -1,0 +1,401 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMode(mode) {
+      return mode in ['HERO', 'VILLAIN'];
+    }
+
+    function isValidPersonaId(personaId) {
+      return personaId is string && personaId.size() >= 1 && personaId.size() <= 128;
+    }
+
+    function isValidTimestampField(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             isValidMode(data.activeMode) &&
+             isValidPersonaId(data.archetype) &&
+             (!('lastHeroPersonaId' in data) || isValidPersonaId(data.lastHeroPersonaId)) &&
+             (!('lastVillainPersonaId' in data) || isValidPersonaId(data.lastVillainPersonaId)) &&
+             data.intensity is number && data.intensity >= 0.0 && data.intensity <= 1.0 &&
+             data.proUnlocked is bool &&
+             data.planTier in ['FREE', 'MONTHLY', 'ANNUAL', 'LIFETIME'] &&
+             data.autoMoodSwitch is bool &&
+             data.quietHoursStart is int && data.quietHoursStart >= 0 && data.quietHoursStart <= 23 &&
+             data.quietHoursEnd is int && data.quietHoursEnd >= 0 && data.quietHoursEnd <= 23 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 100000 &&
+             data.checkInsCount is int && data.checkInsCount >= 0 && data.checkInsCount <= 1000000 &&
+             isValidTimestampField(data.createdAt) &&
+             isValidTimestampField(data.updatedAt);
+    }
+
+    function isValidCustomPersona(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 60 &&
+             isValidMode(data.mode) &&
+             data.toneDescription is string && data.toneDescription.size() >= 1 && data.toneDescription.size() <= 400 &&
+             data.systemDirective is string && data.systemDirective.size() >= 1 && data.systemDirective.size() <= 600 &&
+             data.signatureStyle is string && data.signatureStyle.size() >= 1 && data.signatureStyle.size() <= 160 &&
+             data.sampleQuote is string && data.sampleQuote.size() >= 1 && data.sampleQuote.size() <= 400 &&
+             data.defaultCategory is string && data.defaultCategory.size() >= 1 && data.defaultCategory.size() <= 40 &&
+             data.intensity is number && data.intensity >= 0.0 && data.intensity <= 1.0 &&
+             data.aiGenerated is bool &&
+             (!('clonedFromPostId' in data) || data.clonedFromPostId == null || (data.clonedFromPostId is string && data.clonedFromPostId.size() <= 128)) &&
+             isValidTimestampField(data.createdAt) &&
+             isValidTimestampField(data.updatedAt);
+    }
+
+    function isValidFavoriteQuote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.quoteText is string && data.quoteText.size() >= 1 && data.quoteText.size() <= 500 &&
+             data.author is string && data.author.size() >= 1 && data.author.size() <= 100 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             isValidMode(data.mode) &&
+             data.archetype is string && data.archetype.size() >= 1 && data.archetype.size() <= 128 &&
+             data.customRewritten is bool &&
+             isValidTimestampField(data.createdAt) &&
+             isValidTimestampField(data.updatedAt);
+    }
+
+    function isValidCustomQuote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.quoteText is string && data.quoteText.size() >= 1 && data.quoteText.size() <= 500 &&
+             data.author is string && data.author.size() >= 1 && data.author.size() <= 100 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             isValidMode(data.mode) &&
+             data.archetype is string && data.archetype.size() >= 1 && data.archetype.size() <= 128 &&
+             isValidTimestampField(data.createdAt) &&
+             isValidTimestampField(data.updatedAt);
+    }
+
+    function isValidCampaign(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.quoteId is string && data.quoteId.size() >= 1 && data.quoteId.size() <= 128 &&
+             data.quoteText is string && data.quoteText.size() >= 1 && data.quoteText.size() <= 500 &&
+             data.author is string && data.author.size() >= 1 && data.author.size() <= 100 &&
+             isValidMode(data.mode) &&
+             data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 365 &&
+             data.intervalHours is int && data.intervalHours >= 1 && data.intervalHours <= 24 &&
+             data.weekdaysOnly is bool &&
+             data.smartCalendarTrigger is bool &&
+             data.smartHealthTrigger is bool &&
+             data.active is bool &&
+             data.completedCheckIns is int && data.completedCheckIns >= 0 && data.completedCheckIns <= 100000 &&
+             isValidTimestampField(data.createdAt) &&
+             isValidTimestampField(data.updatedAt);
+    }
+
+    function isValidCommunityPost(data) {
+      return data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.authorBadge is string && data.authorBadge.size() <= 24 &&
+             data.quoteText is string && data.quoteText.size() >= 1 && data.quoteText.size() <= 500 &&
+             data.quoteAuthor is string && data.quoteAuthor.size() >= 1 && data.quoteAuthor.size() <= 100 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             (!('medium' in data) || (data.medium is string && data.medium.size() <= 40)) &&
+             isValidMode(data.mode) &&
+             data.templateStyle is string && data.templateStyle.size() >= 1 && data.templateStyle.size() <= 40 &&
+             (!('aiGenerated' in data) || data.aiGenerated is bool) &&
+             (!('personaTitle' in data) || (data.personaTitle is string && data.personaTitle.size() <= 60)) &&
+             (!('personaDescription' in data) || (data.personaDescription is string && data.personaDescription.size() <= 400)) &&
+             (!('personaStyle' in data) || (data.personaStyle is string && data.personaStyle.size() <= 160)) &&
+             data.visibility == 'PUBLIC' &&
+             data.likesCount is int && data.likesCount >= 0 &&
+             data.commentsCount is int && data.commentsCount >= 0 &&
+             isValidTimestampField(data.createdAt) &&
+             isValidTimestampField(data.updatedAt);
+    }
+
+    function isValidPostLike(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidTimestampField(data.createdAt);
+    }
+
+    function isValidPostComment(data, postId) {
+      return data.postId is string && data.postId == postId &&
+             data.postVisibility == 'PUBLIC' &&
+             data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 300 &&
+             isValidMode(data.mode) &&
+             isValidTimestampField(data.createdAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'activeMode', 'archetype', 'intensity',
+                         'proUnlocked', 'planTier', 'autoMoodSwitch', 'quietHoursStart',
+                         'quietHoursEnd', 'streakDays', 'checkInsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'photoUrl', 'activeMode', 'archetype',
+                         'lastHeroPersonaId', 'lastVillainPersonaId', 'intensity',
+                         'proUnlocked', 'planTier', 'autoMoodSwitch', 'quietHoursStart',
+                         'quietHoursEnd', 'streakDays', 'checkInsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'photoUrl', 'activeMode', 'archetype',
+                         'lastHeroPersonaId', 'lastVillainPersonaId', 'intensity',
+                         'proUnlocked', 'planTier', 'autoMoodSwitch', 'quietHoursStart',
+                         'quietHoursEnd', 'streakDays', 'checkInsCount', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /custom_personas/{personaId} {
+        allow get: if isSignedIn() && isValidId(personaId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(personaId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'mode', 'toneDescription', 'systemDirective',
+                           'signatureStyle', 'sampleQuote', 'defaultCategory', 'intensity',
+                           'aiGenerated', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'mode', 'toneDescription', 'systemDirective',
+                           'signatureStyle', 'sampleQuote', 'defaultCategory', 'intensity',
+                           'aiGenerated', 'clonedFromPostId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCustomPersona(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(personaId) &&
+                         request.auth.uid == userId &&
+                         isValidCustomPersona(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'mode', 'toneDescription', 'systemDirective',
+                           'signatureStyle', 'sampleQuote', 'defaultCategory', 'intensity',
+                           'aiGenerated', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(personaId) && request.auth.uid == userId;
+      }
+
+      match /favorites/{quoteId} {
+        allow get: if isSignedIn() && isValidId(quoteId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(quoteId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'quoteText', 'author', 'category', 'mode',
+                           'archetype', 'customRewritten', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'quoteText', 'author', 'category', 'mode',
+                           'archetype', 'customRewritten', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidFavoriteQuote(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(quoteId) &&
+                         request.auth.uid == userId &&
+                         isValidFavoriteQuote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'quoteText', 'author', 'category', 'mode',
+                           'archetype', 'customRewritten', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(quoteId) && request.auth.uid == userId;
+      }
+
+      match /custom_quotes/{quoteId} {
+        allow get: if isSignedIn() && isValidId(quoteId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(quoteId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'quoteText', 'author', 'category', 'mode',
+                           'archetype', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'quoteText', 'author', 'category', 'mode',
+                           'archetype', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCustomQuote(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(quoteId) &&
+                         request.auth.uid == userId &&
+                         isValidCustomQuote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'quoteText', 'author', 'category', 'mode',
+                           'archetype', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(quoteId) && request.auth.uid == userId;
+      }
+
+      match /campaigns/{campaignId} {
+        allow get: if isSignedIn() && isValidId(campaignId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(campaignId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'quoteId', 'quoteText', 'author', 'mode',
+                           'durationDays', 'intervalHours', 'weekdaysOnly',
+                           'smartCalendarTrigger', 'smartHealthTrigger', 'active',
+                           'completedCheckIns', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'quoteId', 'quoteText', 'author', 'mode',
+                           'durationDays', 'intervalHours', 'weekdaysOnly',
+                           'smartCalendarTrigger', 'smartHealthTrigger', 'active',
+                           'completedCheckIns', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCampaign(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(campaignId) &&
+                         request.auth.uid == userId &&
+                         isValidCampaign(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'quoteId', 'quoteText', 'author', 'mode',
+                           'durationDays', 'intervalHours', 'weekdaysOnly',
+                           'smartCalendarTrigger', 'smartHealthTrigger', 'active',
+                           'completedCheckIns', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(campaignId) && request.auth.uid == userId;
+      }
+    }
+
+    match /community_posts/{postId} {
+      allow get: if isSignedIn() && isValidId(postId) && existing().visibility == 'PUBLIC';
+      allow list: if isSignedIn() && existing().visibility == 'PUBLIC';
+
+      allow create: if isSignedIn() &&
+                       isValidId(postId) &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().likesCount == 0 &&
+                       incoming().commentsCount == 0 &&
+                       incoming().keys().hasAll([
+                         'authorId', 'authorName', 'authorBadge', 'quoteText',
+                         'quoteAuthor', 'category', 'mode', 'templateStyle',
+                         'visibility', 'likesCount', 'commentsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'authorId', 'authorName', 'authorBadge', 'quoteText',
+                         'quoteAuthor', 'category', 'medium', 'mode', 'templateStyle',
+                         'aiGenerated', 'personaTitle', 'personaDescription', 'personaStyle',
+                         'visibility', 'likesCount', 'commentsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCommunityPost(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(postId) &&
+                       isValidCommunityPost(incoming()) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().visibility == existing().visibility &&
+                       (
+                         (existing().authorId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'quoteText', 'quoteAuthor', 'category', 'medium', 'mode',
+                            'templateStyle', 'updatedAt'
+                          ])) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) &&
+                          ((incoming().likesCount == existing().likesCount + 1 &&
+                            existsAfter(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))) ||
+                           (incoming().likesCount == existing().likesCount - 1 &&
+                            incoming().likesCount >= 0 &&
+                            !existsAfter(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))))) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount', 'updatedAt']) &&
+                          incoming().commentsCount == existing().commentsCount + 1)
+                       );
+
+      allow delete: if isSignedIn() && isValidId(postId) && existing().authorId == request.auth.uid;
+
+      match /likes/{userId} {
+        allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll(['userId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'createdAt']) &&
+                         isValidPostLike(incoming(), userId) &&
+                         exists(/databases/$(database)/documents/community_posts/$(postId));
+
+        allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      }
+
+      match /comments/{commentId} {
+        allow get: if isSignedIn() && isValidId(commentId) && existing().postVisibility == 'PUBLIC';
+        allow list: if isSignedIn() && existing().postVisibility == 'PUBLIC';
+
+        allow create: if isSignedIn() &&
+                         isValidId(commentId) &&
+                         incoming().authorId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'postId', 'postVisibility', 'authorId', 'authorName',
+                           'body', 'mode', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'postId', 'postVisibility', 'authorId', 'authorName',
+                           'body', 'mode', 'createdAt'
+                         ]) &&
+                         isValidPostComment(incoming(), postId) &&
+                         exists(/databases/$(database)/documents/community_posts/$(postId));
+
+        allow delete: if isSignedIn() && isValidId(commentId) && existing().authorId == request.auth.uid;
+      }
+    }
+  }
+}

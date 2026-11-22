@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-duality-550b510b-559a-44bf-ba79-692a66a44153</string>
+    <string name="recaptcha_site_key" translatable="false">6Ldf1SsuAAAAAMNzhj_j7LyYf24u7sLEY5tx8bE7</string>
+</resources>
