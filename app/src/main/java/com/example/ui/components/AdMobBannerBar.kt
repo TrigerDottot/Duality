@@ -163,7 +163,12 @@ fun AdMobBannerBar(
 
                     LaunchedEffect(adView, sdkInitialized) {
                         if (sdkInitialized) {
-                            adView.loadAd(AdRequest.Builder().build())
+                            try {
+                                adView.loadAd(AdRequest.Builder().build())
+                            } catch (e: Exception) {
+                                Log.w("AdMobBannerBar", "Banner load failed gracefully", e)
+                                adFailed = true
+                            }
                         }
                     }
 
